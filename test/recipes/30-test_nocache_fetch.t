@@ -9,8 +9,9 @@
 use strict;
 use warnings;
 
-use OpenSSL::Test qw/:DEFAULT bldtop_dir/;
+use OpenSSL::Test qw/:DEFAULT bldtop_dir shlib_dir/;
 use OpenSSL::Test::Utils;
+use Cwd qw(abs_path);
 
 setup("test_nocache_fetch");
 
@@ -24,7 +25,8 @@ plan tests => 1;
 
 $ENV{OSSL_TEST_PROVIDER_NO_CACHE} = "yes";
 
-$ENV{OPENSSL_MODULES} = bldtop_dir("test");
+#$ENV{OPENSSL_MODULES} = bldtop_dir("test");
+$ENV{OPENSSL_MODULES} = abs_path(shlib_dir());
 
 ok(run(test(["nocache_fetch_test"])),
    "no-cache provider does not de-cache cacheable methods held across provider unload");

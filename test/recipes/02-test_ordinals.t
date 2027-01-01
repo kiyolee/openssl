@@ -7,14 +7,26 @@
 # https://www.openssl.org/source/license.html
 
 use strict;
-use OpenSSL::Test qw/:DEFAULT bldtop_file/;
+use OpenSSL::Test qw/:DEFAULT bldtop_file shlib_dir shlib_file/;
+use Cwd qw(abs_path);
+use File::Basename qw(basename);
 
 setup("test_ordinals");
 
 plan tests => 2;
 
-ok(testordinals(bldtop_file("util", "libcrypto.num")), "Test libcrypto.num");
-ok(testordinals(bldtop_file("util", "libssl.num")), "Test libssl.num");
+my $libcrypto_num;
+my $libssl_num;
+if (basename(abs_path(shlib_dir())) eq "static") {
+    $libcrypto_num = abs_path(shlib_file("..", "_work", "libcrypto-4.num"));
+    $libssl_num = abs_path(shlib_file("..", "_work", "libssl-4.num"));
+} else {
+    $libcrypto_num = abs_path(shlib_file("_work", "libcrypto-4.num"));
+    $libssl_num = abs_path(shlib_file("_work", "libssl-4.num"));
+}
+
+ok(testordinals($libcrypto_num), "Test libcrypto.num");
+ok(testordinals($libssl_num), "Test libssl.num");
 
 sub testordinals
 {
